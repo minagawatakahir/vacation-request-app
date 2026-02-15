@@ -7,7 +7,7 @@ import {
   VacationRequestStatus,
 } from '../models/vacation-request';
 import { VacationRequestRepository } from '../repositories/vacation-request-repository';
-import { BusinessError, ValidationError } from '../middleware/error-handler';
+import { BusinessError } from '../middleware/error-handler';
 import { BusinessErrorCode, HttpStatus } from '../models/enums';
 import {
   validateRequired,

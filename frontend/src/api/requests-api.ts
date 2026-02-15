@@ -1,4 +1,4 @@
-import { VacationRequest, CreateRequestInput, APIError } from '../models/vacation-request';
+import { VacationRequest, CreateRequestInput, APIError, APIResponse } from '../models/vacation-request';
 
 const API_BASE_URL = '/api/v1';
 
@@ -10,7 +10,7 @@ class APIClientError extends Error {
     public statusCode: number,
     public errorCode: string,
     message: string,
-    public details: Record<string, any>
+    public details: Record<string, unknown>
   ) {
     super(message);
     this.name = 'APIClientError';
@@ -42,26 +42,18 @@ async function fetchAPI<T>(
     );
   }
 
-  return response.json();
+  const body: APIResponse<T> = await response.json();
+  return body.data;
 }
 
-/**
- * Get all vacation requests
- */
 export async function getRequests(): Promise<VacationRequest[]> {
   return fetchAPI<VacationRequest[]>('/requests');
 }
 
-/**
- * Get vacation request by ID
- */
 export async function getRequestById(id: string): Promise<VacationRequest> {
   return fetchAPI<VacationRequest>(`/requests/${id}`);
 }
 
-/**
- * Create new vacation request
- */
 export async function createRequest(data: CreateRequestInput): Promise<VacationRequest> {
   return fetchAPI<VacationRequest>('/requests', {
     method: 'POST',
@@ -69,9 +61,6 @@ export async function createRequest(data: CreateRequestInput): Promise<VacationR
   });
 }
 
-/**
- * Approve vacation request
- */
 export async function approveRequest(
   id: string,
   approverId: string
@@ -82,9 +71,6 @@ export async function approveRequest(
   });
 }
 
-/**
- * Reject vacation request
- */
 export async function rejectRequest(
   id: string,
   approverId: string,

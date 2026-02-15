@@ -1,6 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { logger } from './logger';
-import { RequestWithId } from './logger';
+import { RequestWithId } from './request-logger';
 import { BusinessErrorCode, SystemErrorCode, HttpStatus } from '../models/enums';
 
 /**
@@ -12,7 +12,7 @@ export class BusinessError extends Error {
     public code: BusinessErrorCode,
     public httpStatus: HttpStatus,
     message: string,
-    public details: Record<string, any> = {}
+    public details: Record<string, unknown> = {}
   ) {
     super(message);
     this.name = 'BusinessError';
@@ -48,7 +48,7 @@ export const errorHandler = (
   err: Error,
   req: Request,
   res: Response,
-  next: NextFunction
+  _next: NextFunction
 ): void => {
   const requestId = (req as RequestWithId).requestId || 'unknown';
 
