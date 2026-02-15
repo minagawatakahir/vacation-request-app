@@ -33,7 +33,7 @@ export async function initializeDatabase(): Promise<SqlJsDatabase> {
     db = new SQL.Database(fileBuffer);
 
     // Execute schema
-    const schemaPath = path.join(__dirname, '../../db/schema.sql');
+    const schemaPath = path.join(__dirname, '../../../db/schema.sql');
     const schema = fs.readFileSync(schemaPath, 'utf-8');
     
     // Split schema by semicolon and execute each statement
