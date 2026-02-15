@@ -10,7 +10,7 @@ class APIClientError extends Error {
     public statusCode: number,
     public errorCode: string,
     message: string,
-    public details: Record<string, any>
+    public details: Record<string, unknown>
   ) {
     super(message);
     this.name = 'APIClientError';

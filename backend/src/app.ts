@@ -1,7 +1,7 @@
 import express, { Express } from 'express';
 import cors from 'cors';
 import { config } from './config/config';
-import { requestLogger } from './middleware/logger';
+import { requestLogger } from './middleware/request-logger';
 import { errorHandler } from './middleware/error-handler';
 import { VacationRequestRepository } from './repositories/vacation-request-repository';
 import { VacationRequestService } from './services/vacation-request-service';

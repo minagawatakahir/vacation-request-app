@@ -5,7 +5,7 @@ import { ValidationError, ValidationErrorField } from '../middleware/error-handl
  * Validation Utility Functions
  */
 
-export const validateRequired = (value: any, fieldName: string): ValidationErrorField | null => {
+export const validateRequired = (value: string | undefined | null, fieldName: string): ValidationErrorField | null => {
   if (value === undefined || value === null || value === '') {
     return {
       name: fieldName,

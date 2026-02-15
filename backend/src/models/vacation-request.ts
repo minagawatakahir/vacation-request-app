@@ -72,7 +72,7 @@ export interface RejectRequestInput {
 export interface APIError {
   errorCode: string;
   message: string;
-  details: Record<string, any>;
+  details: Record<string, unknown>;
 }
 
 /**

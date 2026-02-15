@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { VacationRequestService } from '../services/vacation-request-service';
-import { logger, RequestWithId } from '../middleware/logger';
+import { logger } from '../middleware/logger';
+import { RequestWithId } from '../middleware/request-logger';
 import { HttpStatus } from '../models/enums';
 
 /**

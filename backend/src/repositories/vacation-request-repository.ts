@@ -2,6 +2,20 @@ import { Database } from 'sql.js';
 import { VacationRequest, VacationRequestStatus, VacationRequestType } from '../models/vacation-request';
 import { saveDatabase } from '../db/database';
 
+interface VacationRequestRow {
+  id: string;
+  employee_id: string;
+  type: string;
+  start_date: string;
+  end_date: string;
+  reason: string | null;
+  status: string;
+  approved_by: string | null;
+  rejection_reason: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
 /**
  * VacationRequestRepository
  * SQLiteデータベース（sql.js）へのアクセスを管理
@@ -44,9 +58,9 @@ export class VacationRequestRepository {
     stmt.bind([id]);
     
     if (stmt.step()) {
-      const row = stmt.getAsObject();
+      const row = stmt.getAsObject() as unknown as VacationRequestRow;
       stmt.free();
-      return this.mapRowToRequest(row as any);
+      return this.mapRowToRequest(row);
     }
     
     stmt.free();
@@ -64,8 +78,8 @@ export class VacationRequestRepository {
     
     const rows: VacationRequest[] = [];
     while (stmt.step()) {
-      const row = stmt.getAsObject();
-      rows.push(this.mapRowToRequest(row as any));
+      const row = stmt.getAsObject() as unknown as VacationRequestRow;
+      rows.push(this.mapRowToRequest(row));
     }
     
     stmt.free();
@@ -83,8 +97,8 @@ export class VacationRequestRepository {
     
     const rows: VacationRequest[] = [];
     while (stmt.step()) {
-      const row = stmt.getAsObject();
-      rows.push(this.mapRowToRequest(row as any));
+      const row = stmt.getAsObject() as unknown as VacationRequestRow;
+      rows.push(this.mapRowToRequest(row));
     }
     
     stmt.free();
@@ -126,8 +140,8 @@ export class VacationRequestRepository {
     
     const rows: VacationRequest[] = [];
     while (stmt.step()) {
-      const row = stmt.getAsObject();
-      rows.push(this.mapRowToRequest(row as any));
+      const row = stmt.getAsObject() as unknown as VacationRequestRow;
+      rows.push(this.mapRowToRequest(row));
     }
     
     stmt.free();
@@ -137,7 +151,7 @@ export class VacationRequestRepository {
   /**
    * Map database row to VacationRequest interface
    */
-  private mapRowToRequest(row: any): VacationRequest {
+  private mapRowToRequest(row: VacationRequestRow): VacationRequest {
     return {
       id: row.id,
       employeeId: row.employee_id,
