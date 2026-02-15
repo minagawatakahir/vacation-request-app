@@ -1,44 +1,17 @@
 import express, { Express } from 'express';
 import cors from 'cors';
-import Database from 'better-sqlite3';
-import fs from 'fs';
-import path from 'path';
 import { config } from './config/config';
 import { requestLogger } from './middleware/logger';
 import { errorHandler } from './middleware/error-handler';
 import { VacationRequestRepository } from './repositories/vacation-request-repository';
 import { VacationRequestService } from './services/vacation-request-service';
 import { createRequestsRouter } from './routes/requests';
-import { logger } from './middleware/logger';
-
-/**
- * Initialize Database
- */
-function initializeDatabase(): Database.Database {
-  const dbPath = config.database.path;
-  const dbDir = path.dirname(dbPath);
-
-  // Create db directory if it doesn't exist
-  if (!fs.existsSync(dbDir)) {
-    fs.mkdirSync(dbDir, { recursive: true });
-  }
-
-  const db = new Database(dbPath);
-
-  // Execute schema
-  const schemaPath = path.join(__dirname, '../../db/schema.sql');
-  const schema = fs.readFileSync(schemaPath, 'utf-8');
-  db.exec(schema);
-
-  logger.info({ message: 'Database initialized', dbPath });
-
-  return db;
-}
+import { initializeDatabase } from './db/database';
 
 /**
  * Create Express Application
  */
-export function createApp(): Express {
+export async function createApp(): Promise<Express> {
   const app = express();
 
   // Middleware
@@ -47,7 +20,7 @@ export function createApp(): Express {
   app.use(requestLogger);
 
   // Initialize database and services
-  const db = initializeDatabase();
+  const db = await initializeDatabase();
   const repository = new VacationRequestRepository(db);
   const service = new VacationRequestService(repository);
 

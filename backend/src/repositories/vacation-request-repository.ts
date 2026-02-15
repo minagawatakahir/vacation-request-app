@@ -1,25 +1,26 @@
-import Database from 'better-sqlite3';
+import { Database } from 'sql.js';
 import { VacationRequest, VacationRequestStatus, VacationRequestType } from '../models/vacation-request';
+import { saveDatabase } from '../db/database';
 
 /**
  * VacationRequestRepository
- * データベースへのアクセスを管理
+ * SQLiteデータベース（sql.js）へのアクセスを管理
  */
 export class VacationRequestRepository {
-  constructor(private db: Database.Database) {}
+  constructor(private db: Database) {}
 
   /**
    * Create a new vacation request
    */
   create(request: VacationRequest): VacationRequest {
-    const stmt = this.db.prepare(`
+    const stmt = `
       INSERT INTO vacation_requests (
         id, employee_id, type, start_date, end_date, reason,
         status, created_at, updated_at
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `);
+    `;
 
-    stmt.run(
+    this.db.run(stmt, [
       request.id,
       request.employeeId,
       request.type,
@@ -28,9 +29,10 @@ export class VacationRequestRepository {
       request.reason || null,
       request.status,
       request.createdAt,
-      request.updatedAt
-    );
+      request.updatedAt,
+    ]);
 
+    saveDatabase();
     return request;
   }
 
@@ -39,8 +41,16 @@ export class VacationRequestRepository {
    */
   findById(id: string): VacationRequest | null {
     const stmt = this.db.prepare('SELECT * FROM vacation_requests WHERE id = ?');
-    const row = stmt.get(id) as any;
-    return row ? this.mapRowToRequest(row) : null;
+    stmt.bind([id]);
+    
+    if (stmt.step()) {
+      const row = stmt.getAsObject();
+      stmt.free();
+      return this.mapRowToRequest(row as any);
+    }
+    
+    stmt.free();
+    return null;
   }
 
   /**
@@ -50,8 +60,16 @@ export class VacationRequestRepository {
     const stmt = this.db.prepare(
       'SELECT * FROM vacation_requests WHERE employee_id = ? ORDER BY created_at DESC'
     );
-    const rows = stmt.all(employeeId) as any[];
-    return rows.map((row) => this.mapRowToRequest(row));
+    stmt.bind([employeeId]);
+    
+    const rows: VacationRequest[] = [];
+    while (stmt.step()) {
+      const row = stmt.getAsObject();
+      rows.push(this.mapRowToRequest(row as any));
+    }
+    
+    stmt.free();
+    return rows;
   }
 
   /**
@@ -61,8 +79,16 @@ export class VacationRequestRepository {
     const stmt = this.db.prepare(
       'SELECT * FROM vacation_requests WHERE status = ? ORDER BY created_at DESC'
     );
-    const rows = stmt.all(status) as any[];
-    return rows.map((row) => this.mapRowToRequest(row));
+    stmt.bind([status]);
+    
+    const rows: VacationRequest[] = [];
+    while (stmt.step()) {
+      const row = stmt.getAsObject();
+      rows.push(this.mapRowToRequest(row as any));
+    }
+    
+    stmt.free();
+    return rows;
   }
 
   /**
@@ -79,14 +105,15 @@ export class VacationRequestRepository {
       return null;
     }
 
-    const stmt = this.db.prepare(`
+    const now = new Date().toISOString();
+    const stmt = `
       UPDATE vacation_requests
       SET status = ?, approved_by = ?, rejection_reason = ?, updated_at = ?
       WHERE id = ?
-    `);
+    `;
 
-    const now = new Date().toISOString();
-    stmt.run(status, approvedBy || null, rejectionReason || null, now, id);
+    this.db.run(stmt, [status, approvedBy || null, rejectionReason || null, now, id]);
+    saveDatabase();
 
     return this.findById(id);
   }
@@ -96,8 +123,15 @@ export class VacationRequestRepository {
    */
   findAll(): VacationRequest[] {
     const stmt = this.db.prepare('SELECT * FROM vacation_requests ORDER BY created_at DESC');
-    const rows = stmt.all() as any[];
-    return rows.map((row) => this.mapRowToRequest(row));
+    
+    const rows: VacationRequest[] = [];
+    while (stmt.step()) {
+      const row = stmt.getAsObject();
+      rows.push(this.mapRowToRequest(row as any));
+    }
+    
+    stmt.free();
+    return rows;
   }
 
   /**
